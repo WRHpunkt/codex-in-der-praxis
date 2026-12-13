@@ -1,0 +1,11 @@
+{
+  "monat": "2026-12",
+  "anzahl": 3,
+  "summe_cent": 2050,
+  "kategorien": [
+    { "kategorie": "essen", "summe_cent": 1625 },
+    { "kategorie": "sonstiges", "summe_cent": 425 }
+  ],
+  "groesste_ausgabe": { "id": 5, "beschreibung": "Bäcker", "betrag_cent": 1250 },
+  "auffaelligkeiten": []
+}

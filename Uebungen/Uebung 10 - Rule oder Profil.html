@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AGENTS.md, Profil oder Rule?</title>
+<style>
+  :root {
+    --line: color-mix(in srgb, CanvasText 24%, Canvas);
+    --surface: color-mix(in srgb, CanvasText 5%, Canvas);
+    --accent: light-dark(#00645a, #7be0ce);
+    --warning: light-dark(#923b18, #ffae88);
+    color-scheme: light dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: Canvas; color: CanvasText; font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1000px; margin: auto; padding: clamp(14px, 4vw, 36px); }
+  h1 { font-size: clamp(24px, 5vw, 38px); line-height: 1.12; margin: 0; }
+  h2 { font-size: 21px; margin: 0 0 8px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 0 0 10px; }
+  .kicker { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); font-weight: 700; }
+  .subtitle { margin-top: 8px; }
+  nav, .actions, .opts { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  nav { margin: 20px 0; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  button { font: inherit; color: CanvasText; background: Canvas; border: 1px solid var(--line); border-radius: 7px; padding: 6px 11px; cursor: pointer; }
+  button:hover:not(:disabled) { background: var(--surface); }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, h2:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  button:disabled { opacity: .65; cursor: default; }
+  button[aria-current="step"], .primary { color: var(--accent); border-color: var(--accent); font-weight: 700; }
+  button[aria-pressed="true"] { border-width: 2px; font-weight: 700; }
+  button.right[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+  button.wrong[aria-pressed="true"] { color: var(--warning); border-color: var(--warning); }
+  .card { padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); min-width: 0; margin: 12px 0; }
+  ol.items, ul.items { list-style: none; padding: 0; margin: 0; }
+  ol.items > li, ul.items > li { margin: 0 0 12px; }
+  .pass { color: var(--accent); font-weight: 700; }
+  .fail { color: var(--warning); font-weight: 700; }
+  pre { margin: 6px 0 10px; padding: 8px 10px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; background: Canvas; border: 1px solid var(--line); border-radius: 6px; }
+  code, pre, textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  code { font-size: .92em; }
+  label { display: block; padding: 4px 0; cursor: pointer; }
+  select, textarea { font: inherit; color: CanvasText; background: Canvas; border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; max-width: 100%; }
+  textarea { width: 100%; min-height: 8rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  .feedback { margin-top: 8px; }
+  .feedback:empty { display: none; }
+  .order-row { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: Canvas; margin-bottom: 6px; }
+  .order-row .moves { display: flex; gap: 4px; flex-shrink: 0; }
+  .order-row .moves button { font-size: 13px; padding: 3px 7px; }
+  .score { font-weight: 700; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; }
+  th, td { text-align: left; border-bottom: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+  footer { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .ins { color: var(--accent); }
+  .del { color: var(--warning); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker">Übung 10 · Kapitel 7</p>
+    <h1>AGENTS.md, Profil oder Rule?</h1>
+    <p class="subtitle">Ordne jeden Wunsch der Stelle zu, die ihn am besten umsetzt.</p>
+  </header>
+  <nav aria-label="Abschnitte der Übung" id="nav"></nav>
+  <div id="steps"></div>
+  <footer class="actions">
+    <button type="button" class="primary" id="next">Weiter</button>
+    <button type="button" id="reset">Übung zurücksetzen</button>
+  </footer>
+</main>
+<script>
+const EXERCISE = {"file":"Uebung 10 - Rule oder Profil.html","kicker":"Übung 10 · Kapitel 7","title":"AGENTS.md, Profil oder Rule?","subtitle":"Ordne jeden Wunsch der Stelle zu, die ihn am besten umsetzt.","steps":[{"type":"info","title":"Drei Stellen","heading":"Anweisung oder durchgesetzte Grenze","text":"**`AGENTS.md`**: Wissen, Gepflogenheiten, Vorlieben. Das Modell liest es und entscheidet selbst, ob es sich daran hält.\n\n**Berechtigungsprofil** in `.codex/config.toml`: legt fest, wo gelesen und geschrieben werden darf und ob es Netz gibt. Das Betriebssystem setzt es durch, für jedes Programm, das Codex startet.\n\n**Rule** in `.codex/rules/*.rules`: regelt einzelne Befehle anhand ihres Anfangs mit `allow`, `prompt` oder `forbidden`. Codex als Programm prüft sie, bevor der Befehl läuft.","code":"[permissions.ausgaben.filesystem.\":workspace_roots\"]\n\"data\" = \"read\"\n\nprefix_rule(\n    pattern = [\"git\", \"push\"],\n    decision = \"forbidden\",\n    justification = \"The user pushes. Report the branch name instead.\",\n)"},{"type":"assign","title":"Zuordnen","heading":"Wo gehört der Wunsch hin?","categories":[{"key":"agents","label":"AGENTS.md"},{"key":"profile","label":"Berechtigungsprofil"},{"key":"rule","label":"Rule"}],"items":[{"text":"„`data/` darf auf keinen Fall verändert werden, auch nicht von `node bin/ausgaben.js add`.“","answer":"profile","why":"`\"data\" = \"read\"` wirkt auf Ebene des Betriebssystems, also auch für Programme, die Codex startet."},{"text":"„Vor jedem `npm install` will ich gefragt werden.“","answer":"rule","why":"Eine Rule mit `decision = \"prompt\"` für `[\"npm\", [\"install\", \"i\", \"add\"]]`."},{"text":"„Teste mit `npm test`.“","answer":"agents","why":"Wissen, das Codex braucht. Keine Grenze."},{"text":"„Niemals pushen.“","answer":"rule","why":"`forbidden` für `git push`, mit einer Begründung, was Codex stattdessen tun soll."},{"text":"„Beträge in ganzen Cent addieren.“","answer":"agents","why":"Eine Gepflogenheit für den Code. Das kann keine Sandbox prüfen."},{"text":"„Ausgabe und Fehlermeldungen auf Deutsch, Code auf Englisch.“","answer":"agents","why":"Eine Vorliebe für Inhalte."},{"text":"„Befehle sollen nie ins Netz dürfen.“","answer":"profile","why":"Netzzugang regelt die Sandbox. In `:workspace` ist das Netz für Befehle schon aus."},{"text":"„`rm -rf` soll ohne Rückfrage abgelehnt werden.“","answer":"rule","why":"Ein bestimmter Befehlsanfang mit `forbidden`."},{"text":"„Ändere keine bestehenden Fixtures; leg eine neue an.“","answer":"agents","why":"Die Tests müssen Fixtures anlegen dürfen. Eine Grenze für den ganzen Ordner wäre zu grob; eine Anweisung reicht hier. In Kapitel 9 kommt ein Hook dazu."}]},{"type":"choices","title":"Wie wirkt es?","heading":"Was passiert genau?","items":[{"prompt":"Zwei Rules passen auf denselben Befehl: eine mit `allow`, eine mit `prompt`. Was gilt?","options":[{"key":"strict","label":"`prompt`, die strengere Entscheidung"},{"key":"first","label":"Die Rule, die zuerst in der Datei steht"},{"key":"allow","label":"`allow`, weil sie mehr erlaubt"}],"answer":"strict","why":"Es gilt die strengste: `forbidden` vor `prompt` vor `allow`."},{"prompt":"Codex führt `git add . && git push` aus. `git add` ist erlaubt, `git push` verboten.","options":[{"key":"split","label":"Codex zerlegt die Kette und lehnt wegen `git push` ab"},{"key":"through","label":"Die Kette läuft, weil sie mit einem erlaubten Befehl beginnt"}],"answer":"split","why":"Einfache Ketten prüft Codex Befehl für Befehl. Mit Umleitungen, Variablen oder `*` prüft es den Befehl als Ganzes."},{"prompt":"Du hast `default_permissions = \"ausgaben\"` gesetzt, startest aber mit `codex --sandbox workspace-write`.","options":[{"key":"ignored","label":"Codex ignoriert `default_permissions`; `data/` ist nicht geschützt"},{"key":"both","label":"Beides gilt, das Strengere gewinnt"},{"key":"profile","label":"Das Profil gewinnt immer"}],"answer":"ignored","why":"Berechtigungsprofile und `--sandbox` oder `sandbox_mode` lassen sich nicht kombinieren. Starte einfach mit `codex`."},{"prompt":"Wie prüfst du eine Rule, ohne eine Sitzung zu starten?","options":[{"key":"check","label":"`codex execpolicy check --pretty --rules .codex/rules/ausgaben.rules -- git push origin main`"},{"key":"status","label":"`/status` in einer Sitzung"},{"key":"cat","label":"Die Datei mit `cat` lesen"}],"answer":"check","why":"Die Ausgabe ist JSON mit der Entscheidung und deiner Begründung."}]},{"type":"summary","title":"Ergebnis","text":"Wiederhole einzelne Abschnitte über die Navigation oben, oder setz die Übung zurück.","points":["Wissen und Vorlieben: `AGENTS.md`. Wo geschrieben werden darf und Netz: Berechtigungsprofil. Einzelne Befehle: Rule.","Bei mehreren passenden Rules gilt die strengste.","Profile und `--sandbox` schließen sich aus.","Rules prüfst du mit `codex execpolicy check`, Profile mit `codex sandbox`."]}]};
+// Engine for the exercises in "OpenAI Codex in der Praxis".
+// Each exercise is a list of steps. Step types:
+//   info     text and code to read
+//   choices  one question per item, options as buttons, feedback right away
+//   assign   each item gets a category from a select, then "Prüfen"
+//   multi    tick every item that applies (e.g. find the errors), then "Prüfen"
+//   order    bring items into the right order with buttons, then "Prüfen"
+//   rewrite  write your own text, then compare with a model answer and a checklist
+//   summary  score of all steps and the key points
+// Text fields may contain a small markup: `code`, **bold**, and line breaks.
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const steps = EXERCISE.steps;
+  const results = steps.map(() => null); // { got, of } per scored step
+  let current = 0;
+
+  function esc(text) {
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  // Inline markup: `code` and **bold**.
+  function fmt(text) {
+    return esc(text)
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+  function paras(text) {
+    if (!text) return '';
+    return String(text).split(/\n\n/).map((p) => `<p>${fmt(p).replace(/\n/g, '<br>')}</p>`).join('');
+  }
+  // Code blocks: lines starting with "+" or "-" are coloured like a diff when diff is true.
+  function codeBlock(code, diff) {
+    if (!code) return '';
+    const lines = esc(code).split('\n').map((line) => {
+      if (diff && line.startsWith('+')) return `<span class="ins">${line}</span>`;
+      if (diff && line.startsWith('-')) return `<span class="del">${line}</span>`;
+      return line;
+    });
+    return `<pre><code>${lines.join('\n')}</code></pre>`;
+  }
+  // Plain text for labels read by screen readers: no markup characters.
+  function plain(text) {
+    return esc(String(text).replace(/[`*]/g, ''));
+  }
+  function el(html) {
+    const t = document.createElement('template');
+    t.innerHTML = html.trim();
+    return t.content.firstElementChild;
+  }
+  function setScore(i, got, of) {
+    results[i] = { got, of };
+    const out = $(`score-${i}`);
+    if (out) out.textContent = `${got} von ${of} richtig.`;
+  }
+
+  // ---------- step renderers ----------
+  const render = {
+    info(step) {
+      return `${paras(step.text)}${codeBlock(step.code, step.diff)}${step.after ? paras(step.after) : ''}`;
+    },
+
+    choices(step, i) {
+      const items = step.items.map((item, k) => {
+        const opts = (item.options || step.options).map((o) =>
+          `<button type="button" data-item="${k}" data-opt="${esc(o.key)}">${fmt(o.label)}</button>`).join('');
+        return `<li class="card" id="s${i}-item-${k}">
+          <h3>${step.items.length > 1 ? `${k + 1}. ` : ''}${fmt(item.prompt)}</h3>
+          ${item.text ? paras(item.text) : ''}${codeBlock(item.code, item.diff)}
+          <div class="opts" role="group" aria-label="Antwort zu ${k + 1}">${opts}</div>
+          <p class="feedback" aria-live="polite"></p></li>`;
+      }).join('');
+      return `${paras(step.text)}${codeBlock(step.code, step.diff)}<ol class="items">${items}</ol>
+        <p class="score" id="score-${i}" aria-live="polite"></p>`;
+    },
+
+    assign(step, i) {
+      const cats = step.categories.map((c) => `<option value="${esc(c.key)}">${esc(c.label)}</option>`).join('');
+      const items = step.items.map((item, k) => `<li class="card">
+          <label for="s${i}-sel-${k}"><strong>${fmt(item.text)}</strong></label>
+          ${codeBlock(item.code)}
+          <select id="s${i}-sel-${k}" data-item="${k}"><option value="">– bitte wählen –</option>${cats}</select>
+          <p class="feedback" aria-live="polite"></p></li>`).join('');
+      return `${paras(step.text)}<ol class="items">${items}</ol>
+        <div class="actions"><button type="button" class="primary" data-check="${i}">Prüfen</button></div>
+        <p class="score" id="score-${i}" aria-live="polite"></p>`;
+    },
+
+    multi(step, i) {
+      const items = step.items.map((item, k) => `<li class="card">
+          <label><input type="checkbox" data-item="${k}"> ${fmt(item.text)}</label>
+          ${codeBlock(item.code, item.diff)}
+          <p class="feedback" aria-live="polite"></p></li>`).join('');
+      return `${paras(step.text)}${codeBlock(step.code, step.diff)}<ul class="items">${items}</ul>
+        <div class="actions"><button type="button" class="primary" data-check="${i}">Prüfen</button></div>
+        <p class="score" id="score-${i}" aria-live="polite"></p>`;
+    },
+
+    order(step, i) {
+      return `${paras(step.text)}<div id="s${i}-order"></div>
+        <div class="actions"><button type="button" class="primary" data-check="${i}">Prüfen</button></div>
+        <div class="feedback" id="s${i}-order-fb" aria-live="polite"></div>
+        <p class="score" id="score-${i}" aria-live="polite"></p>`;
+    },
+
+    rewrite(step, i) {
+      const checks = step.checklist.map((c, k) =>
+        `<label><input type="checkbox" data-check-item="${k}"> ${fmt(c)}</label>`).join('');
+      return `${paras(step.text)}${codeBlock(step.code)}
+        <label for="s${i}-text"><strong>${fmt(step.label || 'Deine Fassung')}</strong></label>
+        <textarea id="s${i}-text" spellcheck="false">${esc(step.start || '')}</textarea>
+        <div class="actions"><button type="button" class="primary" data-model="${i}">Musterlösung zeigen</button></div>
+        <div id="s${i}-model" hidden>
+          <div class="card"><h3>Musterlösung</h3>${codeBlock(step.model)}${paras(step.modelNote)}</div>
+          <div class="card"><h3>Prüfe deine Fassung</h3>${checks}</div>
+        </div>`;
+    },
+
+    summary(step) {
+      return `<div id="summary-table"></div>${paras(step.text)}
+        <div class="card"><h3>Das nimmst du mit</h3><ul>${step.points.map((p) => `<li>${fmt(p)}</li>`).join('')}</ul></div>`;
+    },
+  };
+
+  // ---------- behaviour ----------
+  function wireChoices(step, i, root) {
+    const answered = new Map();
+    root.querySelectorAll('button[data-opt]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = Number(btn.dataset.item);
+        const item = step.items[k];
+        const li = $(`s${i}-item-${k}`);
+        const correct = [].concat(item.answer);
+        const ok = correct.includes(btn.dataset.opt);
+        li.querySelectorAll('button[data-opt]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+          b.classList.remove('right', 'wrong');
+        });
+        btn.classList.add(ok ? 'right' : 'wrong');
+        const specific = item.feedback && item.feedback[btn.dataset.opt];
+        const label = (item.options || step.options).find((o) => correct.includes(o.key)).label;
+        li.querySelector('.feedback').innerHTML =
+          `<span class="${ok ? 'pass' : 'fail'}">${ok ? 'Richtig.' : 'Nicht ganz.'}</span> ` +
+          (ok ? '' : `Passend ist: <strong>${fmt(label)}</strong>. `) +
+          fmt(specific || item.why || '');
+        if (!answered.has(k)) answered.set(k, ok);
+        const got = [...answered.values()].filter(Boolean).length;
+        if (answered.size === step.items.length) setScore(i, got, step.items.length);
+        else $(`score-${i}`).textContent = `${answered.size} von ${step.items.length} beantwortet. Gezählt wird jeweils die erste Antwort.`;
+      });
+    });
+  }
+
+  function wireAssign(step, i, root) {
+    root.querySelector(`[data-check="${i}"]`).addEventListener('click', () => {
+      let got = 0;
+      root.querySelectorAll('select[data-item]').forEach((sel) => {
+        const item = step.items[Number(sel.dataset.item)];
+        const correct = [].concat(item.answer);
+        const ok = correct.includes(sel.value);
+        if (ok) got++;
+        const label = step.categories.find((c) => c.key === correct[0]).label;
+        sel.parentElement.querySelector('.feedback').innerHTML = !sel.value
+          ? `<span class="fail">Noch offen.</span> Wähle eine Stelle.`
+          : `<span class="${ok ? 'pass' : 'fail'}">${ok ? 'Richtig.' : 'Nicht ganz.'}</span> ` +
+            (ok ? '' : `Passend ist: <strong>${esc(label)}</strong>. `) + fmt(item.why || '');
+      });
+      setScore(i, got, step.items.length);
+    });
+  }
+
+  function wireMulti(step, i, root) {
+    root.querySelector(`[data-check="${i}"]`).addEventListener('click', () => {
+      let got = 0;
+      root.querySelectorAll('input[data-item]').forEach((box) => {
+        const item = step.items[Number(box.dataset.item)];
+        const ok = box.checked === !!item.correct;
+        if (ok) got++;
+        const verdict = item.correct ? (box.checked ? 'Richtig erkannt.' : 'Übersehen.') : (box.checked ? 'Das stimmt hier nicht.' : 'Richtig, das passt.');
+        box.closest('li').querySelector('.feedback').innerHTML =
+          `<span class="${ok ? 'pass' : 'fail'}">${verdict}</span> ${fmt(item.why || '')}`;
+      });
+      setScore(i, got, step.items.length);
+    });
+  }
+
+  function wireOrder(step, i, root) {
+    let order = step.shuffled ? step.shuffled.slice() : step.items.map((_, k) => k).reverse();
+    const box = root.querySelector(`#s${i}-order`);
+    function draw(focusKey, focusDir) {
+      box.replaceChildren(...order.map((k, pos) => {
+        const row = el(`<div class="order-row"><span>${pos + 1}. ${fmt(step.items[k])}</span>
+          <span class="moves"><button type="button" data-dir="-1" aria-label="Nach oben: ${plain(step.items[k])}" ${pos === 0 ? 'disabled' : ''}>▲</button>
+          <button type="button" data-dir="1" aria-label="Nach unten: ${plain(step.items[k])}" ${pos === order.length - 1 ? 'disabled' : ''}>▼</button></span></div>`);
+        row.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+          const d = Number(b.dataset.dir);
+          [order[pos], order[pos + d]] = [order[pos + d], order[pos]];
+          draw(k, d);
+        }));
+        if (k === focusKey) setTimeout(() => {
+          const target = row.querySelector(`[data-dir="${focusDir}"]`);
+          (target && !target.disabled ? target : row.querySelector('button:not(:disabled)')).focus();
+        });
+        return row;
+      }));
+    }
+    draw();
+    root.querySelector(`[data-check="${i}"]`).addEventListener('click', () => {
+      const got = order.filter((k, pos) => k === pos).length;
+      const fb = root.querySelector(`#s${i}-order-fb`);
+      fb.innerHTML = (got === order.length
+        ? '<p><span class="pass">Richtig.</span></p>'
+        : `<p><span class="fail">Noch nicht.</span> So ist die Reihenfolge richtig:</p><ol>${step.items.map((t) => `<li>${fmt(t)}</li>`).join('')}</ol>`) +
+        paras(step.why);
+      setScore(i, got, order.length);
+    });
+  }
+
+  function wireRewrite(step, i, root) {
+    root.querySelector(`[data-model="${i}"]`).addEventListener('click', () => {
+      root.querySelector(`#s${i}-model`).hidden = false;
+    });
+  }
+
+  function drawSummary() {
+    const box = $('summary-table');
+    if (!box) return;
+    const rows = steps.map((s, k) => results[k] ? `<tr><td>${esc(s.title)}</td><td>${results[k].got} von ${results[k].of}</td></tr>` : (['choices', 'assign', 'multi', 'order'].includes(s.type) ? `<tr><td>${esc(s.title)}</td><td>noch nicht bearbeitet</td></tr>` : '')).join('');
+    const scored = results.filter(Boolean);
+    const got = scored.reduce((n, r) => n + r.got, 0), of = scored.reduce((n, r) => n + r.of, 0);
+    box.innerHTML = rows ? `<table><thead><tr><th>Abschnitt</th><th>Ergebnis</th></tr></thead><tbody>${rows}</tbody></table>
+      <p class="score">${of ? `Zusammen: ${got} von ${of} richtig.` : 'Noch kein Abschnitt geprüft.'}</p>` : '';
+  }
+
+  function build() {
+    $('nav').replaceChildren(...steps.map((s, k) => {
+      const b = el(`<button type="button" data-step="${k}">${k + 1} · ${esc(s.title)}</button>`);
+      b.addEventListener('click', () => show(k));
+      return b;
+    }));
+    $('steps').replaceChildren(...steps.map((s, k) => {
+      const sec = el(`<section id="step-${k}" aria-labelledby="step-${k}-title" hidden>
+        <h2 id="step-${k}-title" tabindex="-1">${fmt(s.heading || s.title)}</h2>${render[s.type](s, k)}</section>`);
+      if (s.type === 'choices') wireChoices(s, k, sec);
+      if (s.type === 'assign') wireAssign(s, k, sec);
+      if (s.type === 'multi') wireMulti(s, k, sec);
+      if (s.type === 'order') wireOrder(s, k, sec);
+      if (s.type === 'rewrite') wireRewrite(s, k, sec);
+      return sec;
+    }));
+  }
+
+  function show(k, focus = true) {
+    current = k;
+    steps.forEach((_, n) => { $(`step-${n}`).hidden = n !== k; });
+    document.querySelectorAll('#nav [data-step]').forEach((b, n) => {
+      if (n === k) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    $('next').textContent = k < steps.length - 1 ? `Weiter: ${steps[k + 1].title}` : 'Von vorn beginnen';
+    if (steps[k].type === 'summary') drawSummary();
+    if (focus) $(`step-${k}-title`).focus();
+  }
+
+  $('next').addEventListener('click', () => show((current + 1) % steps.length));
+  $('reset').addEventListener('click', () => {
+    results.fill(null);
+    build();
+    show(0);
+  });
+  build();
+  show(0, false);
+})();
+
+</script>
+</body>
+</html>

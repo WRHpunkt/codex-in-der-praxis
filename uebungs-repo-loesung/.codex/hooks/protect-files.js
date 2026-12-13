@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// PreToolUse hook for file edits (apply_patch).
+// Blocks any change in data/ and changes to existing files in tests/fixtures/.
+// New fixture files may still be added.
+// Exit 2 blocks the edit; the text on stderr goes back to Codex.
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+function repoRoot(cwd) {
+  try {
+    return execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd, encoding: 'utf8' }).trim();
+  } catch {
+    return cwd;
+  }
+}
+
+// Collects every file a patch touches, e.g. "*** Update File: src/cli.js".
+function touchedFiles(patch) {
+  const files = [];
+  const re = /^\*\*\* (Add|Update|Delete) File: (.+)$|^\*\*\* Move to: (.+)$/gm;
+  for (const m of patch.matchAll(re)) {
+    if (m[3]) files.push({ action: 'Add', file: m[3].trim() });
+    else files.push({ action: m[1], file: m[2].trim() });
+  }
+  return files;
+}
+
+let input = '';
+process.stdin.on('data', (chunk) => (input += chunk));
+process.stdin.on('end', () => {
+  let event;
+  try {
+    event = JSON.parse(input || '{}');
+  } catch {
+    // Fail closed: if we cannot read the event, we cannot check it.
+    process.stderr.write('Blocked: the protect-files hook could not read its input.\n');
+    process.exit(2);
+  }
+  const cwd = event.cwd || process.cwd();
+  const root = repoRoot(cwd);
+  const patch = (event.tool_input && event.tool_input.command) || '';
+
+  for (const { action, file } of touchedFiles(patch)) {
+    const rel = path.relative(root, path.resolve(cwd, file)).split(path.sep).join('/');
+    if (rel.startsWith('data/')) {
+      process.stderr.write(
+        `Blocked: ${rel} holds real personal data. Use a copy and point AUSGABEN_FILE at it.\n`
+      );
+      process.exit(2);
+    }
+    if (rel.startsWith('tests/fixtures/') && action !== 'Add') {
+      process.stderr.write(
+        `Blocked: ${rel} is an existing fixture that other tests depend on. Add a new fixture file instead.\n`
+      );
+      process.exit(2);
+    }
+  }
+  process.exit(0);
+});

@@ -1,0 +1,10 @@
+{
+  "name": "ausgaben-toolkit",
+  "version": "1.0.0",
+  "description": "Übergabe-Skill, Schutz-Hook für Daten und Fixtures und der OpenAI-Doku-Server aus dem Codex-Übungsbuch",
+  "author": {
+    "name": "Dein Name"
+  },
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

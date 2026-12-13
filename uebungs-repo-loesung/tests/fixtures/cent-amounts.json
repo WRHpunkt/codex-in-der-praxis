@@ -1,0 +1,6 @@
+[
+  { "id": 1, "date": "2027-01-02", "amount": 0.1, "description": "Kaugummi" },
+  { "id": 2, "date": "2027-01-03", "amount": 0.2, "description": "Zeitung", "category": "lesen" },
+  { "id": 3, "date": "2027-01-04", "amount": 2.9, "description": "Brötchen", "category": "essen" },
+  { "id": 4, "date": "2027-01-05", "amount": 3.3, "description": "Kaffee", "category": "essen" }
+]

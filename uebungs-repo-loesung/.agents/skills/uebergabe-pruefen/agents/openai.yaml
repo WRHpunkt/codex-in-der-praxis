@@ -1,0 +1,5 @@
+interface:
+  display_name: "Übergabe prüfen"
+  short_description: "Nur lesende Übergabe aus Diff und Testausgaben"
+policy:
+  allow_implicit_invocation: false

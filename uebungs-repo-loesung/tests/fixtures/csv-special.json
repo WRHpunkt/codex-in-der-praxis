@@ -1,0 +1,4 @@
+[
+  { "id": 1, "date": "2027-02-01", "amount": 18.9, "description": "Pizza; Getränke", "category": "essen" },
+  { "id": 2, "date": "2027-02-03", "amount": 24, "description": "Buch \"Codex\"" }
+]

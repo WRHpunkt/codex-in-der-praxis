@@ -1,0 +1,17 @@
+# Command rules for the ausgaben practice repo.
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "forbidden",
+    justification = "The user pushes. Report the branch name instead.",
+    match = ["git push", "git push origin main"],
+    not_match = ["git status", "git pull"],
+)
+
+prefix_rule(
+    pattern = ["npm", ["install", "i", "add"]],
+    decision = "prompt",
+    justification = "The project has no dependencies. Ask before adding one.",
+    match = ["npm install lodash", "npm i -D jest", "npm add dayjs"],
+    not_match = ["npm test", "npm run test"],
+)

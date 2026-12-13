@@ -1,0 +1,29 @@
+{
+  "description": "Hooks for the ausgaben practice repo.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/protect-files.js\"",
+            "statusMessage": "Checking protected files"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.codex/hooks/check-turn.js\"",
+            "statusMessage": "Running tests",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

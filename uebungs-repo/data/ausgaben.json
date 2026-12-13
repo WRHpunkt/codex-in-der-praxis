@@ -1,0 +1,6 @@
+[
+  { "id": 1, "date": "2026-12-01", "amount": 45, "description": "Wocheneinkauf", "category": "essen" },
+  { "id": 2, "date": "2026-12-03", "amount": 18.75, "description": "Kinokarten", "category": "freizeit" },
+  { "id": 3, "date": "2026-12-05", "amount": 2.5, "description": "Busfahrkarte" },
+  { "id": 4, "date": "2026-12-08", "amount": 7.25, "description": "Mittagessen", "category": "essen" }
+]

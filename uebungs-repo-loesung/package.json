@@ -1,0 +1,15 @@
+{
+  "name": "ausgaben-uebung",
+  "version": "1.0.0",
+  "description": "Kleines Haushaltsbuch für die Kommandozeile zum Üben mit Codex",
+  "bin": {
+    "ausgaben": "bin/ausgaben.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

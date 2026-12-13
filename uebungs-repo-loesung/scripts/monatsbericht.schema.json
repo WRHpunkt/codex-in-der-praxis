@@ -1,0 +1,36 @@
+{
+  "type": "object",
+  "properties": {
+    "monat": { "type": "string" },
+    "anzahl": { "type": "integer" },
+    "summe_cent": { "type": "integer" },
+    "kategorien": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kategorie": { "type": "string" },
+          "summe_cent": { "type": "integer" }
+        },
+        "required": ["kategorie", "summe_cent"],
+        "additionalProperties": false
+      }
+    },
+    "groesste_ausgabe": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "integer" },
+        "beschreibung": { "type": "string" },
+        "betrag_cent": { "type": "integer" }
+      },
+      "required": ["id", "beschreibung", "betrag_cent"],
+      "additionalProperties": false
+    },
+    "auffaelligkeiten": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "required": ["monat", "anzahl", "summe_cent", "kategorien", "groesste_ausgabe", "auffaelligkeiten"],
+  "additionalProperties": false
+}

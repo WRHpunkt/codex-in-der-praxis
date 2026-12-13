@@ -1,0 +1,26 @@
+# Project settings for the ausgaben practice repo.
+# Codex loads this file only if you trust the project.
+
+approval_policy = "on-request"
+default_permissions = "ausgaben"
+
+[permissions.ausgaben]
+description = "Edit the workspace, but keep the real data in data/ read-only."
+extends = ":workspace"
+
+[permissions.ausgaben.filesystem.":workspace_roots"]
+"data" = "read"
+
+# MCP server with the OpenAI developer docs (chapter 10).
+# Tools that are not marked read-only need your approval.
+# Off by default since chapter 14: every server adds context to each
+# message. Set enabled = true when you need the docs.
+[mcp_servers.openaiDeveloperDocs]
+url = "https://developers.openai.com/mcp"
+default_tools_approval_mode = "writes"
+enabled = false
+
+# The ausgaben-toolkit plugin (chapter 11) duplicates the skill, hook and
+# MCP server this project already has. Keep it off here.
+[plugins."ausgaben-toolkit@ausgaben-uebung"]
+enabled = false

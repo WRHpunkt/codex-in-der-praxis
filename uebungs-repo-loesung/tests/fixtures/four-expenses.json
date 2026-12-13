@@ -1,0 +1,6 @@
+[
+  { "id": 3, "date": "2026-11-28", "amount": 30, "description": "Tanken", "category": "auto" },
+  { "id": 5, "date": "2026-12-02", "amount": 12.5, "description": "Bäcker", "category": "essen" },
+  { "id": 8, "date": "2026-12-09", "amount": 4.25, "description": "Briefmarken" },
+  { "id": 11, "date": "2026-12-11", "amount": 3.75, "description": "Kaffee", "category": "essen" }
+]
