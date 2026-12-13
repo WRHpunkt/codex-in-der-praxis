@@ -16,7 +16,7 @@ npm test
 node bin/ausgaben.js budget --monat 2026-12
 ```
 
-Erwartet sind 42 bestandene Tests und eine Warnung für „freizeit“ mit 3,75 € über dem Budget. Die Tests laufen ohne Modellaufruf. Für die Git-Beispiele und Hooks brauchst du zusätzlich ein lokales Repository mit Ausgangscommit.
+Erwartet sind 42 bestandene Tests und eine Warnung für „freizeit“ mit 3,75 € über dem Budget. Die Tests laufen ohne Modellaufruf. Für die Git-Beispiele und Hooks brauchst du zusätzlich ein eigenes lokales Repository mit Ausgangscommit. Prüfe in deiner Kopie mit `git rev-parse --show-toplevel` die Projektwurzel. Sie muss der kopierte Ordner sein. Direkt im übergeordneten Begleit-Repository stimmen die Pfade der Schutzregeln nicht.
 
 Die Ausgaben stehen in `data/ausgaben.json`. Mit der Umgebungsvariable `AUSGABEN_FILE` liest das Programm eine andere Datei, etwa den Testdatensatz:
 

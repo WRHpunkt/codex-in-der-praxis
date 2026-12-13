@@ -30,10 +30,10 @@ process.stdin.on('data', (chunk) => (input += chunk));
 process.stdin.on('end', () => {
   let event;
   try {
-    event = JSON.parse(input || '{}');
+    event = JSON.parse(input);
+    if (!event || typeof event !== 'object' || Array.isArray(event)) throw Error();
   } catch {
-    // Fail closed: if we cannot read the event, we cannot check it.
-    process.stderr.write('Blocked: the protect-files hook could not read its input.\n');
+    process.stderr.write('Invalid hook input. Check the event before continuing.\n');
     process.exit(2);
   }
   const cwd = event.cwd || process.cwd();

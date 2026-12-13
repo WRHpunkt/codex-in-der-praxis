@@ -2,7 +2,7 @@
 
 Begleitmaterial zum Selbstlernbuch von Wolf Rainer Hann, Ausgabe Dezember 2026.
 
-- [Buchstand als ZIP](https://github.com/WRHpunkt/codex-in-der-praxis/archive/refs/tags/buch-2026-12.zip) · [Korrekturen](AKTUALISIERUNGEN.md) · [Fehler melden](https://github.com/WRHpunkt/codex-in-der-praxis/issues)
+- [Buchstand als ZIP](https://github.com/WRHpunkt/codex-in-der-praxis/archive/refs/tags/buch-2026-12-r2.zip) · [Korrekturen](AKTUALISIERUNGEN.md) · [Fehler melden](https://github.com/WRHpunkt/codex-in-der-praxis/issues)
 - Öffne die HTML-Dateien in **Uebungen** direkt im Browser. Die 18 Übungen funktionieren offline.
 - Kopiere **uebungs-repo** in einen freien Ordner und folge der [Anleitung](uebungs-repo/README.md). Du brauchst Git und Node.js ab Version 20 mit npm. Der Rundungsfehler gehört zur Übung.
 - Unter **uebungs-repo-loesung** findest du den [Endstand](uebungs-repo-loesung/README.md). Führe für einen Vergleich in jedem der beiden Ordner separat `npm test` aus. Erwartet werden 11 bzw. 42 bestandene Tests.
@@ -10,3 +10,5 @@ Begleitmaterial zum Selbstlernbuch von Wolf Rainer Hann, Ausgabe Dezember 2026.
 Verwende nur Beispieldaten. Lies Konfiguration, Hooks und Workflows, bevor du sie aktivierst. Modellaufrufe und externe Dienste können Kosten verursachen.
 
 Die [MIT-Lizenz](LICENSE) gilt für das Material in diesem Repository. Das Buch ist ein unabhängiges Werk.
+
+Aktueller Buchstand · [Dezember 2026, zweite Fassung](https://github.com/WRHpunkt/codex-in-der-praxis/archive/refs/tags/buch-2026-12-r2.zip). Die Korrekturseite dokumentiert den Unterschied zur ersten Fassung.
