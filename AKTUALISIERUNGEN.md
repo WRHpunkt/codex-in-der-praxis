@@ -1,19 +1,27 @@
 # Korrekturen und Aktualisierungen
 
-## 13. Dezember 2026 · Überarbeitete Fassung
+**OpenAI Codex in der Praxis · 1. Auflage**
 
-[Download buch-2026-12-r2](https://github.com/WRHpunkt/codex-in-der-praxis/archive/refs/tags/buch-2026-12-r2.zip)
+Wolf Rainer Hann
 
-Kapitel 9 und 11 · Schutz- und Stop-Hook sowie die Plugin-Kopie behandeln fehlerhafte Eingaben. Kapitel 13 · Die Anleitung nennt jetzt die Berichtsdatei und zeigt die Gegenprobe mit doppelter Kategorie.
+## Begleitmaterial
 
-Bei ungültigem JSON liefern die Skripte Status 2. Die Tests des Übungsprogramms bleiben unverändert. Prüfe geänderte Hooks vor dem Einsatz. Der bisherige Tag buch-2026-12 bleibt erhalten.
+Im [Begleitprojekt](https://github.com/WRHpunkt/codex-in-der-praxis#readme) findest du das Übungsprogramm, die Musterlösung und die interaktiven Übungen. Die Anleitung dort erklärt, wie du die Dateien herunterlädst und deine Arbeitskopie einrichtest.
 
-## 13. Dezember 2026 · Buchstand buch-2026-12
+## Korrekturen zum Buch
 
-- Kapitel 9 · Der Stop-Hook prüft auch neue Dateien im Datenordner. Neue Testdateien sind zulässig.
-- Kapitel 13 · Die Musterlösung prüft doppelte Kategorien, den angeforderten Monat und die Zuordnung der größten Ausgabe. Erst nach erfolgreicher Prüfung ersetzt der Bericht die bisherige Datei.
-- Kapitel 15 · Die vollständige Musterlösung enthält 42 Tests.
+Derzeit sind keine Korrekturen zur 1. Auflage veröffentlicht.
 
-Der Tag hält den Stand der Buchausgabe fest. Spätere Änderungen werden hier mit Datum, Kapitel und betroffenem Beispiel dokumentiert.
+## Änderungen an OpenAI Codex
 
-Bitte nenne bei einer [Fehlermeldung](https://github.com/WRHpunkt/codex-in-der-praxis/issues) Kapitel, Ausgabe, Version und das erwartete und beobachtete Ergebnis. Entferne persönliche Daten, Schlüssel und vertrauliche Pfade.
+Hier dokumentiere ich nach Erscheinen des Buches Änderungen, die sich auf die Übungen auswirken. Zu jedem Eintrag gehören Datum, Kapitel und ein Hinweis, wie du weiterarbeiten kannst.
+
+## Fehler melden
+
+Eine Übung liefert ein anderes Ergebnis als im Buch beschrieben? Über eine [Fehlermeldung auf GitHub](https://github.com/WRHpunkt/codex-in-der-praxis/issues) freue ich mich. Gib bitte Folgendes an.
+
+- Kapitel und Abschnitt
+- Betriebssystem und Version von OpenAI Codex (`codex --version`)
+- Ausgeführter Befehl, erwartetes Ergebnis und tatsächliche Ausgabe
+
+Meldungen sind öffentlich. Entferne persönliche Daten, Zugangsschlüssel und vertrauliche Projektinformationen.
