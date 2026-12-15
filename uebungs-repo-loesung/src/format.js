@@ -7,6 +7,14 @@ function formatAmount(amount) {
   return `${euros},${cents.padEnd(2, '0')} €`;
 }
 
+// Same style from whole cents, without dividing by 100: 1250 becomes "12,50 €".
+function formatCents(cents) {
+  const sign = cents < 0 ? '-' : '';
+  const abs = Math.abs(cents);
+  const rest = abs % 100;
+  return `${sign}${(abs - rest) / 100},${String(rest).padStart(2, '0')} €`;
+}
+
 function formatExpense(expense) {
   return `#${expense.id} ${expense.date} ${formatAmount(expense.amount)} ${expense.description} (${categoryOf(expense)})`;
 }
@@ -54,16 +62,17 @@ function formatBudget(month, rows) {
   const lines = [`Budget ${month}`];
   let over = 0;
   for (const row of rows) {
-    const spent = formatAmount(row.spentCents / 100);
+    const spent = formatCents(row.spentCents);
     if (row.budgetCents === null) {
       lines.push(`${row.category}: ${spent} (kein Budget)`);
       continue;
     }
-    const percent = Math.floor((row.spentCents * 100) / row.budgetCents);
-    let line = `${row.category}: ${spent} von ${formatAmount(row.budgetCents / 100)} (${percent} %)`;
+    // BigInt, because spentCents * 100 can be above Number.MAX_SAFE_INTEGER.
+    const percent = BigInt(row.spentCents) * 100n / BigInt(row.budgetCents);
+    let line = `${row.category}: ${spent} von ${formatCents(row.budgetCents)} (${percent} %)`;
     if (row.spentCents > row.budgetCents) {
       over += 1;
-      line += ` – überschritten um ${formatAmount((row.spentCents - row.budgetCents) / 100)}`;
+      line += ` – überschritten um ${formatCents(row.spentCents - row.budgetCents)}`;
     }
     lines.push(line);
   }
@@ -72,4 +81,4 @@ function formatBudget(month, rows) {
   return lines;
 }
 
-module.exports = { formatAmount, formatExpense, formatList, formatTotal, formatCategoryTotals, formatCsv, formatBudget };
+module.exports = { formatAmount, formatCents, formatExpense, formatList, formatTotal, formatCategoryTotals, formatCsv, formatBudget };

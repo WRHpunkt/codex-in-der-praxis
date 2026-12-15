@@ -5,6 +5,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { parseBudgets } = require('../src/budget');
+const { numberSources } = require('../src/store');
 
 const BIN = path.join(__dirname, '..', 'bin', 'ausgaben.js');
 const FIXTURES = path.join(__dirname, 'fixtures');
@@ -68,6 +69,16 @@ test('budget counts in whole cents', () => {
   const { out } = run(path.join(FIXTURES, 'cent-amounts.json'), path.join(FIXTURES, 'budget-cents.json'), '--monat', '2027-01');
   assert.match(out, /^essen: 6,20 € von 6,20 € \(100 %\)$/m);
   assert.match(out, /Alle Kategorien im Budget\./);
+
+  // The largest safe amount keeps its original digits from the file.
+  // Written by hand, because JSON.stringify would round the number first.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ausgaben-budget-'));
+  const largest = path.join(dir, 'budget.json');
+  fs.writeFileSync(largest, '{"essen": 90071992547409.91, "auto": 40000000000000.02}');
+  const big = run(FOUR, largest, '--monat', '2026-12');
+  assert.strictEqual(big.code, 0);
+  assert.match(big.out, /^auto: 0,00 € von 40000000000000,02 € \(0 %\)$/m);
+  assert.match(big.out, /^essen: 16,25 € von 90071992547409,91 € \(0 %\)$/m);
 });
 
 // Criterion 6: without --monat the current month counts
@@ -95,6 +106,15 @@ test('budget rejects amounts that are not positive numbers', () => {
   const { code, err } = run(FOUR, file, '--monat', '2026-12');
   assert.strictEqual(code, 1);
   assert.strictEqual(err, 'Fehler: Das Budget für "essen" muss eine Zahl größer als 0 sein.\n');
+
+  // One cent above Number.MAX_SAFE_INTEGER cents is an error, not a rounded budget.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ausgaben-budget-'));
+  const tooBig = path.join(dir, 'budget.json');
+  fs.writeFileSync(tooBig, '{"essen": 90071992547409.92}');
+  const big = run(FOUR, tooBig, '--monat', '2026-12');
+  assert.strictEqual(big.code, 1);
+  assert.strictEqual(big.out, '');
+  assert.strictEqual(big.err, 'Fehler: Das Budget muss in ganzen Cent darstellbar sein.\n');
 });
 
 test('parseBudgets uses lower-case names and whole cents', () => {
@@ -104,4 +124,25 @@ test('parseBudgets uses lower-case names and whole cents', () => {
   assert.strictEqual(parseBudgets({ essen: 0.01 }).get('essen'), 1);
   const budgets = parseBudgets({ Freizeit: 15.5 });
   assert.deepStrictEqual([...budgets], [['freizeit', 1550]]);
+
+  // Exact decimal digits instead of amount * 100.
+  assert.strictEqual(parseBudgets({ essen: 40000000000000.02 }).get('essen'), 4000000000000002);
+  assert.strictEqual(parseBudgets({ essen: 1e2 }).get('essen'), 10000);
+
+  // Above 2^46 several cent values share one JS number. Without the
+  // original digits that is an error, not a silently rounded budget.
+  for (const amount of [90071992547409.91, 90071992547409.92]) {
+    assert.throws(() => parseBudgets({ essen: amount }), /Cent/);
+  }
+
+  // With the digits from the budget file the limits are exact.
+  const parseText = (text) => parseBudgets(JSON.parse(text), numberSources(text));
+  assert.strictEqual(parseText('{"essen": 90071992547409.91}').get('essen'), 9007199254740991);
+  assert.strictEqual(parseText('{"essen": 90071992547409.9}').get('essen'), 9007199254740990);
+  assert.strictEqual(parseText('{"essen": 9007199254740991e-2}').get('essen'), 9007199254740991);
+  assert.strictEqual(parseText('{"Essen": 1.50, "essen\\"x": 2}').get('essen'), 150);
+  for (const text of ['{"essen": 90071992547409.92}', '{"essen": 1.005}', '{"essen": 0.001}']) {
+    assert.throws(() => parseText(text), /Cent/);
+  }
+  assert.throws(() => parseText('{"essen": "200"}'), /Zahl größer als 0/);
 });

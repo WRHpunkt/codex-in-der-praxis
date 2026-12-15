@@ -121,9 +121,12 @@ const EXERCISE = {"file":"Uebung 10 - Rule oder Profil.html","kicker":"Übung 10
     return t.content.firstElementChild;
   }
   function setScore(i, got, of) {
-    results[i] = { got, of };
+    if (!results[i]) results[i] = { got, of };
     const out = $(`score-${i}`);
-    if (out) out.textContent = `${got} von ${of} richtig.`;
+    if (out) {
+      out.textContent = `Erstwertung: ${results[i].got} von ${of} richtig.`;
+      if (steps[i].type !== 'choices') out.textContent += ` Dieser Versuch: ${got} von ${of}.`;
+    }
   }
 
   // ---------- step renderers ----------
@@ -143,7 +146,7 @@ const EXERCISE = {"file":"Uebung 10 - Rule oder Profil.html","kicker":"Übung 10
           <p class="feedback" aria-live="polite"></p></li>`;
       }).join('');
       return `${paras(step.text)}${codeBlock(step.code, step.diff)}<ol class="items">${items}</ol>
-        <p class="score" id="score-${i}" aria-live="polite"></p>`;
+        <p class="score" id="score-${i}" aria-live="polite">Für jede Frage zählt die erste Antwort.</p>`;
     },
 
     assign(step, i) {
@@ -154,7 +157,7 @@ const EXERCISE = {"file":"Uebung 10 - Rule oder Profil.html","kicker":"Übung 10
           <select id="s${i}-sel-${k}" data-item="${k}"><option value="">– bitte wählen –</option>${cats}</select>
           <p class="feedback" aria-live="polite"></p></li>`).join('');
       return `${paras(step.text)}<ol class="items">${items}</ol>
-        <div class="actions"><button type="button" class="primary" data-check="${i}">Prüfen</button></div>
+        <p>Für die Zusammenfassung zählt die erste Prüfung. Du kannst danach weiterüben.</p><div class="actions"><button type="button" class="primary" data-check="${i}">Prüfen</button></div>
         <p class="score" id="score-${i}" aria-live="polite"></p>`;
     },
 
@@ -164,13 +167,13 @@ const EXERCISE = {"file":"Uebung 10 - Rule oder Profil.html","kicker":"Übung 10
           ${codeBlock(item.code, item.diff)}
           <p class="feedback" aria-live="polite"></p></li>`).join('');
       return `${paras(step.text)}${codeBlock(step.code, step.diff)}<ul class="items">${items}</ul>
-        <div class="actions"><button type="button" class="primary" data-check="${i}">Prüfen</button></div>
+        <p>Für die Zusammenfassung zählt die erste Prüfung. Du kannst danach weiterüben.</p><div class="actions"><button type="button" class="primary" data-check="${i}">Prüfen</button></div>
         <p class="score" id="score-${i}" aria-live="polite"></p>`;
     },
 
     order(step, i) {
       return `${paras(step.text)}<div id="s${i}-order"></div>
-        <div class="actions"><button type="button" class="primary" data-check="${i}">Prüfen</button></div>
+        <p>Für die Zusammenfassung zählt die erste Prüfung. Du kannst danach weiterüben.</p><div class="actions"><button type="button" class="primary" data-check="${i}">Prüfen</button></div>
         <div class="feedback" id="s${i}-order-fb" aria-live="polite"></div>
         <p class="score" id="score-${i}" aria-live="polite"></p>`;
     },

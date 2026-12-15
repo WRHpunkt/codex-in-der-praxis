@@ -21,11 +21,34 @@ function budgetFile() {
   return process.env.AUSGABEN_BUDGET_FILE || path.join(__dirname, '..', 'data', 'budget.json');
 }
 
+// Finds the original digits of every number directly inside the top-level
+// object, e.g. '{"essen": 40000000000000.02}' -> Map { "essen" => "40000000000000.02" }.
+// JSON.parse would round them to the nearest double first, and Node 20 has
+// no way to get the source text from JSON.parse. Only call this on text
+// that JSON.parse has accepted. A later duplicate key wins, as in JSON.parse.
+function numberSources(text) {
+  const sources = new Map();
+  let depth = 0;
+  let key = null;
+  let afterColon = false;
+  for (const [token] of text.matchAll(/"(?:[^"\\]|\\.)*"|[{}[\]:,]|[^\s"{}[\]:,]+/g)) {
+    if (depth === 1 && afterColon && /^-?\d/.test(token)) sources.set(key, token);
+    if (depth === 1 && !afterColon && token.startsWith('"')) key = JSON.parse(token);
+    afterColon = depth === 1 && token === ':';
+    if (token === '{' || token === '[') depth += 1;
+    if (token === '}' || token === ']') depth -= 1;
+  }
+  return sources;
+}
+
+// Returns the parsed budget file and the original digits of its amounts.
 function loadBudgets(file = budgetFile()) {
   if (!fs.existsSync(file)) {
     throw new Error(`Keine Budgetdatei gefunden: ${file}. Lege sie an, zum Beispiel mit {"essen": 200}.`);
   }
-  return JSON.parse(fs.readFileSync(file, 'utf8'));
+  const text = fs.readFileSync(file, 'utf8');
+  const raw = JSON.parse(text);
+  return { raw, sources: numberSources(text) };
 }
 
-module.exports = { dataFile, loadExpenses, saveExpenses, budgetFile, loadBudgets };
+module.exports = { dataFile, loadExpenses, saveExpenses, budgetFile, numberSources, loadBudgets };

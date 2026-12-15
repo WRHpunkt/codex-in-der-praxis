@@ -53,7 +53,7 @@ function compare(report, expected) {
 
 function main(file, requestedMonth) {
   if (!file) {
-    console.error('Aufruf: node scripts/check-bericht.js <bericht.json>');
+    console.error('Aufruf: node scripts/check-bericht.js <bericht.json> [JJJJ-MM]');
     return 1;
   }
   const report = JSON.parse(fs.readFileSync(file, 'utf8'));

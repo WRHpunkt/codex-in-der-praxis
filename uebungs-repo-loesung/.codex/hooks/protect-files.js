@@ -55,7 +55,7 @@ process.stdin.on('end', () => {
     const key = rel.toLowerCase();
     if (key.startsWith('data/')) {
       process.stderr.write(
-        `Blocked: ${rel} holds real personal data. Use a copy and point AUSGABEN_FILE at it.\n`
+        `Blocked: ${rel} holds real personal data. Use a copy and point AUSGABEN_FILE (expenses) or AUSGABEN_BUDGET_FILE (budgets) at it.\n`
       );
       process.exit(2);
     }

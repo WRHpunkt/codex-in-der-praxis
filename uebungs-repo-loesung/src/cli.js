@@ -143,7 +143,8 @@ function runBudget(args, io) {
   const options = parseOptions(args, ['--monat']);
   if (options.words.length > 0) throw new Error(`Unerwartete Angabe: ${options.words[0]}`);
   const month = options.month || today().slice(0, 7);
-  const budgets = parseBudgets(loadBudgets());
+  const { raw, sources } = loadBudgets();
+  const budgets = parseBudgets(raw, sources);
   const rows = budgetStatus(byMonth(loadExpenses(), month), budgets);
   formatBudget(month, rows).forEach((line) => io.out(line));
 }

@@ -33,6 +33,12 @@ AUSGABEN_FILE=tests/fixtures/four-expenses.json node bin/ausgaben.js list
 | `src/filter.js` | Wählt Ausgaben nach Monat und Kategorie aus, sortiert, begrenzt und summiert |
 | `src/format.js` | Macht aus Ausgaben und Beträgen Textzeilen |
 | `src/store.js` | Liest und schreibt die JSON-Datei |
+| `src/budget.js` | Vergleicht Ausgaben und Monatsbudgets |
+| `data/` | Enthält Ausgaben und Budgets |
+| `scripts/` | Erstellt und prüft Monatsberichte samt JSON-Schema |
+| `AGENTS.md`, `.codex/`, `.agents/` | Projektanweisungen, Konfiguration, Rules, Hooks und Skills |
+| `plugins/` | Ausgaben-Toolkit |
+| `.github/workflows/` | Automatisierte Abläufe für GitHub |
 | `tests/` | Tests für `node --test`, Testdatensatz in `tests/fixtures/` |
 
 Die Cent-Korrektur aus Kapitel 5 ist hier bereits enthalten. Für die Fehlersuche verwendest du den Ordner `uebungs-repo`.
