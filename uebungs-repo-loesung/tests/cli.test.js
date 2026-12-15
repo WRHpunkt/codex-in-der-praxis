@@ -26,7 +26,12 @@ test('list --monat keeps only that month', () => {
   assert.strictEqual(out, '#3 2026-11-28 30,00 € Tanken (auto)\n');
 });
 
-test('list --kategorie --limit combine', () => {
+test('list normalizes --kategorie before filtering and applying --limit', () => {
+  const lower = run('list', '--kategorie', 'essen');
+  const mixed = run('list', '--kategorie', 'Essen');
+  assert.strictEqual(lower.code, 0);
+  assert.deepStrictEqual(mixed, lower);
+  assert.deepStrictEqual(lower.out.trim().split('\n').map(line => line.split(' ')[0]), ['#11', '#5']);
   const { out } = run('list', '--kategorie', 'essen', '--limit', '1');
   assert.strictEqual(out, '#11 2026-12-11 3,75 € Kaffee (essen)\n');
 });

@@ -52,13 +52,14 @@ process.stdin.on('end', () => {
 
   for (const { action, file } of files) {
     const rel = path.relative(root, path.resolve(cwd, file)).split(path.sep).join('/');
-    if (rel.startsWith('data/')) {
+    const key = rel.toLowerCase();
+    if (key.startsWith('data/')) {
       process.stderr.write(
         `Blocked: ${rel} holds real personal data. Use a copy and point AUSGABEN_FILE at it.\n`
       );
       process.exit(2);
     }
-    if (rel.startsWith('tests/fixtures/')) {
+    if (key.startsWith('tests/fixtures/')) {
       if (action === 'Add') {
         try {
           const target = path.resolve(cwd, file);
