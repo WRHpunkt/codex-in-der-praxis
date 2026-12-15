@@ -3,6 +3,7 @@
 // Blocks any change in data/ and changes to existing files in tests/fixtures/.
 // New fixture files may still be added.
 // Exit 2 blocks the edit; the text on stderr goes back to Codex.
+const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
@@ -36,11 +37,20 @@ process.stdin.on('end', () => {
     process.stderr.write('Invalid hook input. Check the event before continuing.\n');
     process.exit(2);
   }
+  function invalid() {
+    process.stderr.write('Invalid hook input. Check the event before continuing.\n');
+    process.exit(2);
+  }
+  const valid = value => typeof value === 'string' && value.trim() && !value.includes('\0');
+  if (event.cwd !== undefined && (!valid(event.cwd) || !path.isAbsolute(event.cwd))) invalid();
   const cwd = event.cwd || process.cwd();
   const root = repoRoot(cwd);
-  const patch = (event.tool_input && event.tool_input.command) || '';
+  const patch = event.tool_input?.command;
+  if (!valid(patch)) invalid();
+  const files = touchedFiles(patch);
+  if (!files.length || files.some(item => !valid(item.file))) invalid();
 
-  for (const { action, file } of touchedFiles(patch)) {
+  for (const { action, file } of files) {
     const rel = path.relative(root, path.resolve(cwd, file)).split(path.sep).join('/');
     if (rel.startsWith('data/')) {
       process.stderr.write(
@@ -48,7 +58,15 @@ process.stdin.on('end', () => {
       );
       process.exit(2);
     }
-    if (rel.startsWith('tests/fixtures/') && action !== 'Add') {
+    if (rel.startsWith('tests/fixtures/')) {
+      if (action === 'Add') {
+        try {
+          const target = path.resolve(cwd, file);
+          if (!fs.lstatSync(target, { throwIfNoEntry: false })) continue;
+        } catch {
+          invalid();
+        }
+      }
       process.stderr.write(
         `Blocked: ${rel} is an existing fixture that other tests depend on. Add a new fixture file instead.\n`
       );

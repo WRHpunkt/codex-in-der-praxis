@@ -98,6 +98,10 @@ test('budget rejects amounts that are not positive numbers', () => {
 });
 
 test('parseBudgets uses lower-case names and whole cents', () => {
+  for (const amount of [0.001, 1.005, 1e20]) {
+    assert.throws(() => parseBudgets({ essen: amount }), /Cent/);
+  }
+  assert.strictEqual(parseBudgets({ essen: 0.01 }).get('essen'), 1);
   const budgets = parseBudgets({ Freizeit: 15.5 });
   assert.deepStrictEqual([...budgets], [['freizeit', 1550]]);
 });

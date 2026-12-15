@@ -15,8 +15,23 @@ Kopiere diesen Ordner an einen eigenen Ort, zum Beispiel nach `~/codex-uebung`, 
 cp -R ~/codex-in-der-praxis/uebungs-repo ~/codex-uebung
 cd ~/codex-uebung
 git init -b main
+git config --get user.name
+git config --get user.email
+```
+
+Git speichert Name und E-Mail-Adresse in jedem Commit. Fehlt eine Angabe oder möchtest du für die Übung andere Daten verwenden, ersetze die Beispiele und setze beide Werte nur für dieses Repository. Bei einem späteren Upload werden sie Teil der veröffentlichten Historie.
+
+```bash
+git config --local user.name "Erika Beispiel"
+git config --local user.email "erika@example.org"
+```
+
+Sind beide Angaben richtig, erstelle den ersten Commit. Falls Git zuvor „Author identity unknown“ gemeldet hat, wiederhole nach der Korrektur den Commit. Prüfe mit `git log`, ob „Ausgangszustand“ erscheint, bevor du weiterarbeitest.
+
+```bash
 git add -- .gitignore README.md bin data package.json src tests
 git commit -m "Ausgangszustand"
+git log -1 --oneline
 npm test
 ```
 

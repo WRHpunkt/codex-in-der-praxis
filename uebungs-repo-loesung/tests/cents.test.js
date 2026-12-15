@@ -15,7 +15,13 @@ function run(...args) {
   return { code: result.status, out: result.stdout, err: result.stderr };
 }
 
-test('total adds cent amounts exactly', () => {
+test('parseAmount accepts whole cents and total adds them exactly', () => {
+  const { parseAmount } = require('../src/cli');
+  for (const value of ['1,005', '0.001', '0', '10000000000000000000']) {
+    assert.throws(() => parseAmount(value));
+  }
+  assert.strictEqual(parseAmount('0,01'), 0.01);
+  assert.strictEqual(parseAmount('1.50'), 1.5);
   assert.strictEqual(total([{ amount: 0.1 }, { amount: 0.2 }]), 0.3);
 });
 

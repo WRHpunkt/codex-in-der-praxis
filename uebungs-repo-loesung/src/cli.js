@@ -46,8 +46,11 @@ function parseCategory(value) {
 
 // Accepts "12.50" and "12,50".
 function parseAmount(value) {
+  if (!/^\d+(?:[.,]\d{1,2})?$/.test(String(value))) {
+    throw new Error('Der Betrag braucht Ziffern und höchstens zwei Nachkommastellen.');
+  }
   const amount = Number(String(value).replace(',', '.'));
-  if (!Number.isFinite(amount) || amount <= 0) {
+  if (!Number.isSafeInteger(Math.round(amount * 100)) || amount <= 0) {
     throw new Error(`Der Betrag muss eine Zahl größer als 0 sein, bekommen: "${value}"`);
   }
   return amount;

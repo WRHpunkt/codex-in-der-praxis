@@ -12,6 +12,10 @@ function parseBudgets(raw) {
     if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
       throw new Error(`Das Budget für "${name}" muss eine Zahl größer als 0 sein.`);
     }
+    if (!/^\d+(?:\.\d{1,2})?$/.test(String(amount)) ||
+        !Number.isSafeInteger(Math.round(amount * 100))) {
+      throw new Error('Das Budget muss in ganzen Cent darstellbar sein.');
+    }
     budgets.set(name.toLowerCase(), Math.round(amount * 100));
   }
   return budgets;
