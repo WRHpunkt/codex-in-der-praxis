@@ -1,5 +1,5 @@
 // Compares spending per category with the monthly budgets.
-const { categoryOf } = require('./filter');
+const { categoryOf, toCents } = require('./filter');
 
 // Turns the digits of a positive number like "15.5", "1.50" or "1e2" into
 // whole cents without floating point arithmetic. Returns null when the
@@ -60,7 +60,7 @@ function budgetStatus(expenses, budgets) {
   const spent = new Map();
   for (const e of expenses) {
     const category = categoryOf(e);
-    spent.set(category, (spent.get(category) || 0) + Math.round(e.amount * 100));
+    spent.set(category, (spent.get(category) || 0) + toCents(e.amount));
   }
   const byName = (a, b) => a.localeCompare(b);
   const withBudget = [...budgets.keys()].sort(byName).map((category) => ({

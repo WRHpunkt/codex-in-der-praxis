@@ -41,11 +41,44 @@ function applyLimit(expenses, limit) {
   return expenses.slice(0, limit);
 }
 
+// Whole cents of an amount in euros. Math.round(amount * 100) alone is not
+// enough: 0.29 * 100 is 28.999999999999996, and for very large amounts even
+// the rounded value can be off by a cent (40000000000000.02 * 100 rounds to
+// 4000000000000003). So the neighbours of the rounded value are checked too:
+// the cent value whose cents / 100 gives back exactly this number wins. If
+// none or several do, the amount cannot be counted to the cent.
+function toCents(amount) {
+  const near = Math.round(amount * 100);
+  const matches = [near - 2, near - 1, near, near + 1, near + 2]
+    .filter((cents) => Number.isSafeInteger(cents) && cents / 100 === amount);
+  if (matches.length !== 1) {
+    throw new Error(`Der Betrag ${amount} lässt sich nicht centgenau rechnen.`);
+  }
+  return matches[0];
+}
+
+// Back from whole cents to euros, but only if the euro number shows exactly
+// these cents again. Very large sums would otherwise be printed a cent off.
+function fromCents(cents) {
+  if (!Number.isSafeInteger(cents) || toCentsOrNull(cents / 100) !== cents) {
+    throw new Error('Die Summe ist zu groß, um sie centgenau anzuzeigen.');
+  }
+  return cents / 100;
+}
+
+function toCentsOrNull(amount) {
+  try {
+    return toCents(amount);
+  } catch {
+    return null;
+  }
+}
+
 // Adds up in whole cents: decimal fractions like 0.1 have no exact binary
 // form, so adding them as numbers leaves tiny errors (0.1 + 0.2 = 0.30000000000000004).
 function total(expenses) {
-  const cents = expenses.reduce((sum, e) => sum + Math.round(e.amount * 100), 0);
-  return cents / 100;
+  const cents = expenses.reduce((sum, e) => sum + toCents(e.amount), 0);
+  return fromCents(cents);
 }
 
 // One entry per category: highest total first, equal totals by name.
@@ -62,6 +95,8 @@ function totalsByCategory(expenses) {
 
 module.exports = {
   DEFAULT_CATEGORY,
+  toCents,
+  fromCents,
   categoryOf,
   byMonth,
   byCategory,

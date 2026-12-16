@@ -1,5 +1,5 @@
 // Turns expenses and amounts into the lines the program prints.
-const { categoryOf } = require('./filter');
+const { categoryOf, toCents } = require('./filter');
 
 // German style: 12.5 becomes "12,50 €".
 function formatAmount(amount) {
@@ -35,11 +35,12 @@ function formatCategoryTotals(rows, sum) {
 }
 
 // CSV for spreadsheets with German settings: ";" between fields,
-// decimal comma, no currency sign. Amounts are rounded to whole cents.
+// decimal comma, no currency sign. Amounts are converted to whole cents
+// with toCents, the same way summe and budget count them.
 const CSV_HEADER = 'id;datum;betrag;beschreibung;kategorie';
 
 function csvAmount(amount) {
-  const cents = Math.round(amount * 100);
+  const cents = toCents(amount);
   return `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`;
 }
 

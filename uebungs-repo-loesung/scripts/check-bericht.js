@@ -3,9 +3,7 @@
 // Usage: node scripts/check-bericht.js berichte/2026-12.json 2026-12
 const fs = require('node:fs');
 const { loadExpenses } = require('../src/store');
-const { byMonth, totalsByCategory } = require('../src/filter');
-
-const toCents = (amount) => Math.round(amount * 100);
+const { byMonth, totalsByCategory, toCents } = require('../src/filter');
 
 function expectedReport(month) {
   const expenses = byMonth(loadExpenses(), month);

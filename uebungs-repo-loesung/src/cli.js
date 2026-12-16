@@ -1,5 +1,5 @@
 const { loadExpenses, saveExpenses, loadBudgets } = require('./store');
-const { byMonth, byCategory, byDateRange, newestFirst, oldestFirst, applyLimit, total, totalsByCategory } = require('./filter');
+const { byMonth, byCategory, byDateRange, newestFirst, oldestFirst, applyLimit, total, totalsByCategory, toCents } = require('./filter');
 const { formatList, formatExpense, formatTotal, formatCategoryTotals, formatCsv, formatBudget } = require('./format');
 const { parseBudgets, budgetStatus } = require('./budget');
 
@@ -49,9 +49,24 @@ function parseAmount(value) {
   if (!/^\d+(?:[.,]\d{1,2})?$/.test(String(value))) {
     throw new Error('Der Betrag braucht Ziffern und höchstens zwei Nachkommastellen.');
   }
-  const amount = Number(String(value).replace(',', '.'));
-  if (!Number.isSafeInteger(Math.round(amount * 100)) || amount <= 0) {
+  const text = String(value).replace(',', '.');
+  const amount = Number(text);
+  if (amount <= 0) {
     throw new Error(`Der Betrag muss eine Zahl größer als 0 sein, bekommen: "${value}"`);
+  }
+  // The cents come from the digits typed. The stored number must give back
+  // exactly these cents: with Math.round(amount * 100), as chapter 5 counts,
+  // and with toCents, which also rejects numbers that neighbouring cents share.
+  const [whole, fraction = ''] = text.split('.');
+  const typedCents = Number(whole + fraction.padEnd(2, '0'));
+  let storedCents = null;
+  try {
+    storedCents = toCents(amount);
+  } catch {
+    // stays null
+  }
+  if (!Number.isSafeInteger(typedCents) || storedCents !== typedCents || Math.round(amount * 100) !== typedCents) {
+    throw new Error(`Der Betrag ist zu groß, um ihn centgenau zu speichern: "${value}"`);
   }
   return amount;
 }

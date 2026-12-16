@@ -81,6 +81,22 @@ test('budget counts in whole cents', () => {
   assert.match(big.out, /^essen: 16,25 € von 90071992547409,91 € \(0 %\)$/m);
 });
 
+// Regression: a very large expense that exactly reaches its budget is not an
+// overrun. amount * 100 alone would count 40000000000000.03 € here.
+test('budget counts very large expenses to the cent', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ausgaben-budget-'));
+  const expenses = path.join(dir, 'ausgaben.json');
+  const budgets = path.join(dir, 'budget.json');
+  fs.writeFileSync(expenses, '[{"id": 1, "date": "2026-12-01", "amount": 40000000000000.02, "description": "Test", "category": "essen"}]');
+  fs.writeFileSync(budgets, '{"essen": 40000000000000.02}');
+  const { code, out } = run(expenses, budgets, '--monat', '2026-12');
+  assert.strictEqual(code, 0);
+  assert.strictEqual(
+    out,
+    ['Budget 2026-12', 'essen: 40000000000000,02 € von 40000000000000,02 € (100 %)', 'Alle Kategorien im Budget.', ''].join('\n')
+  );
+});
+
 // Criterion 6: without --monat the current month counts
 test('budget checks the current month by default', () => {
   const now = new Date();
