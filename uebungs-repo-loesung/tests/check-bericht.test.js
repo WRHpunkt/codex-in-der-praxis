@@ -59,3 +59,19 @@ test('a correct amount with the wrong expense ID is rejected', () => {
   assert.strictEqual(result.code, 1);
   assert.match(result.err, /ID oder Beschreibung/);
 });
+
+test('check-bericht rejects an unsafe overall total across safe categories', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bericht-'));
+  const file = path.join(dir, 'expenses.json');
+  const amounts = [40000000000000.01, 40000000000000.01, 20000000000000.01];
+  fs.writeFileSync(file, JSON.stringify(amounts.map((amount, i) => ({
+    id: i + 1, date: '2026-12-01', description: 'Test', category: 'gruppe' + i, amount,
+  }))));
+  const result = spawnSync(process.execPath, [SCRIPT, REPORT, '2026-12'], {
+    env: { ...process.env, AUSGABEN_FILE: file }, encoding: 'utf8',
+  });
+  assert.strictEqual(result.status, 1);
+  assert.strictEqual(result.stdout, '');
+  assert.match(result.stderr, /Summe.*centgenau/);
+  assert.doesNotMatch(result.stderr, /at expectedReport/);
+});

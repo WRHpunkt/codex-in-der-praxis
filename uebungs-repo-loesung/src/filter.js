@@ -74,11 +74,23 @@ function toCentsOrNull(amount) {
   }
 }
 
+// Check each addition before using the sum in a report or budget.
+function addCents(sum, cents) {
+  const next = sum + cents;
+  if (!Number.isSafeInteger(next)) {
+    throw new Error('Die Summe ist zu groß, um sie centgenau zu berechnen.');
+  }
+  return next;
+}
+
+function totalCents(expenses) {
+  return expenses.reduce((sum, e) => addCents(sum, toCents(e.amount)), 0);
+}
+
 // Adds up in whole cents: decimal fractions like 0.1 have no exact binary
 // form, so adding them as numbers leaves tiny errors (0.1 + 0.2 = 0.30000000000000004).
 function total(expenses) {
-  const cents = expenses.reduce((sum, e) => sum + toCents(e.amount), 0);
-  return fromCents(cents);
+  return fromCents(totalCents(expenses));
 }
 
 // One entry per category: highest total first, equal totals by name.
@@ -97,6 +109,8 @@ module.exports = {
   DEFAULT_CATEGORY,
   toCents,
   fromCents,
+  addCents,
+  totalCents,
   categoryOf,
   byMonth,
   byCategory,

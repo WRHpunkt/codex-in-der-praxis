@@ -3,7 +3,7 @@
 // Usage: node scripts/check-bericht.js berichte/2026-12.json 2026-12
 const fs = require('node:fs');
 const { loadExpenses } = require('../src/store');
-const { byMonth, totalsByCategory, toCents } = require('../src/filter');
+const { byMonth, totalsByCategory, toCents, totalCents } = require('../src/filter');
 
 function expectedReport(month) {
   const expenses = byMonth(loadExpenses(), month);
@@ -11,7 +11,7 @@ function expectedReport(month) {
   return {
     candidates: expenses.filter(e => toCents(e.amount) === toCents(largest.amount)),
     anzahl: expenses.length,
-    summe_cent: expenses.reduce((sum, e) => sum + toCents(e.amount), 0),
+    summe_cent: totalCents(expenses),
     kategorien: totalsByCategory(expenses).map((row) => ({ kategorie: row.category, summe_cent: toCents(row.total) })),
     groesste_ausgabe: largest && { id: largest.id, betrag_cent: toCents(largest.amount) },
   };
@@ -69,4 +69,9 @@ function main(file, requestedMonth) {
   return 0;
 }
 
-process.exitCode = main(process.argv[2], process.argv[3]);
+try {
+  process.exitCode = main(process.argv[2], process.argv[3]);
+} catch (error) {
+  console.error('Abweichung: ' + error.message);
+  process.exitCode = 1;
+}

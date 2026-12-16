@@ -162,3 +162,14 @@ test('parseBudgets uses lower-case names and whole cents', () => {
   }
   assert.throws(() => parseText('{"essen": "200"}'), /Zahl größer als 0/);
 });
+
+test('budget refuses an unsafe category total even for valid individual amounts', () => {
+  const amounts = [40000000000000.01, 40000000000000.01, 20000000000000.01];
+  const file = tempJson('expenses.json', amounts.map((amount, i) => ({
+    id: i + 1, date: '2026-12-01', description: 'Test', category: 'essen', amount,
+  })));
+  const { code, out, err } = run(file, BUDGET, '--monat', '2026-12');
+  assert.strictEqual(code, 1);
+  assert.strictEqual(out, '');
+  assert.match(err, /Summe.*centgenau/);
+});

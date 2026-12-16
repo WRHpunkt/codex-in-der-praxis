@@ -66,7 +66,7 @@ function parseAmount(value) {
     // stays null
   }
   if (!Number.isSafeInteger(typedCents) || storedCents !== typedCents || Math.round(amount * 100) !== typedCents) {
-    throw new Error(`Der Betrag ist zu groß, um ihn centgenau zu speichern: "${value}"`);
+    throw new Error(`Der Betrag ist für die Centprüfung bei der Eingabe zu groß: "${value}"`);
   }
   return amount;
 }
